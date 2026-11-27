@@ -1,5 +1,8 @@
 # Meal Tracker
 
+### 👉 [Try the live app](https://piyushm1995.github.io/meal-tracker/)
+Open the link on your phone or laptop. There is nothing to install and no login. On a phone, choose "Add to Home Screen" to install it like an app.
+
 A mobile-first prototype for logging what you eat. It is a static site with no build step and no backend.
 
 ## Features
@@ -9,6 +12,30 @@ A mobile-first prototype for logging what you eat. It is a static site with no b
 - **Add dish:** save your own dish with ingredients, calories, time of day and recipe steps.
 - Installable as a PWA and works offline after the first visit.
 - All data is stored in the browser's `localStorage`, so it stays on that device. "Reset demo data" is at the bottom of History.
+
+## Idea: design-thinking model
+
+| Stage | What we did |
+|---|---|
+| **Empathize** | Eating well is hard when you can't remember what you ate recently. Deciding what to cook each day is tiring, and you only find a missing ingredient once you start cooking. |
+| **Define** | How might we help someone record meals in seconds, get an idea for what to eat next based on what they ate lately, and see what they need to buy? |
+| **Ideate** | Log by time of day. Suggest dishes not eaten recently, and lighter ones after a heavy day. Show ingredients as "In pantry" or "Need to buy". Let people save their own dishes with recipe and calories. Show the last 30 days at a glance. |
+| **Prototype** | Four mobile screens designed first (Today, Suggest, History, Add dish), then built as this working app. |
+| **Test** | Try the live app and share feedback. Questions to answer: Are the suggestions useful? Is logging fast enough to keep doing daily? Is the pantry check worth the extra tap? |
+
+### Screens
+| Screen | Job |
+|---|---|
+| Today | See and log today's meals and calories |
+| Suggest | Decide what to cook, see what to buy |
+| History | Spot patterns over 30 days |
+| Add dish | Grow your own meal database |
+
+### Next ideas
+- Sync across devices (for example Supabase).
+- A shopping list built from "Need to buy" items.
+- Smarter suggestions that avoid repeating the same ingredients.
+- Editable calorie goal and portion sizes.
 
 ## Run locally
 ```
