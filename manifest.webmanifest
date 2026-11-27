@@ -1,0 +1,14 @@
+{
+  "name": "Meal Tracker",
+  "short_name": "Meals",
+  "description": "Log what you eat, get meal suggestions with recipes, and review the last 30 days.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F3EC",
+  "theme_color": "#F6F3EC",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

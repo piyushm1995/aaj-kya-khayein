@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F3EC">
+<meta name="description" content="Log meals, get suggestions with recipes, review 30 days.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Meal Tracker</title>
+<style>
+  :root{
+    --bg:#F6F3EC; --card:#FFFFFF; --ink:#1F2A24; --mute:#5B665F; --line:#E3DED2;
+    --green:#2F6B4F; --green-soft:#E6EFE9; --rust:#B8431F; --rust-soft:#F8E9E3;
+  }
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{margin:0;color:var(--ink);font:15px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+       -webkit-font-smoothing:antialiased}
+  button,input,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid var(--green);outline-offset:2px}
+  #app{max-width:430px;min-height:100vh;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 20px 110px;
+       display:flex;flex-direction:column;gap:16px}
+  .eyebrow{font-size:14px;color:var(--mute)}
+  h1{margin:2px 0 0;font-size:28px;line-height:1.15}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .card h2{margin:0;font-size:17px}
+  .between{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .mute{color:var(--mute)}
+  .small{font-size:13px}
+  .line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);align-items:center}
+  .bar{height:10px;border-radius:5px;background:var(--line);margin-top:10px;overflow:hidden}
+  .bar>div{height:100%;border-radius:5px;background:var(--green);transition:width .3s}
+  .bar.over>div{background:var(--rust)}
+  .plus{width:44px;height:44px;border-radius:22px;border:1.5px solid var(--green);background:#fff;color:var(--green);font-size:22px;line-height:1}
+  .btn{min-height:44px;padding:0 16px;border-radius:12px;font-size:15px;font-weight:600;border:1.5px solid var(--green);background:var(--green);color:#fff}
+  .btn.ghost{background:#fff;color:var(--green)}
+  .btn.danger{background:#fff;color:var(--rust);border-color:#E7C3B8}
+  .btn.link{border:0;background:none;color:var(--green);padding:0 4px}
+  .row-btns{display:flex;gap:12px;flex-wrap:wrap}
+  .icon-x{border:0;background:none;color:var(--mute);min-width:44px;min-height:44px;font-size:20px}
+  .reason{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--rust);text-transform:uppercase}
+  .reason.green{color:var(--green)}
+  .dish{font-size:22px;font-weight:700;margin:6px 0 2px}
+  .pantry{border:0;background:none;padding:0;font-weight:600;font-size:15px;text-align:right;min-height:44px}
+  .pantry.have{color:var(--green)} .pantry.buy{color:var(--rust)}
+  ol{margin:8px 0 0;padding-left:20px;line-height:1.5}
+  label.field{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+  .input{display:block;width:100%;height:48px;margin-top:4px;padding:0 12px;border:1.5px solid var(--line);
+         border-radius:12px;font-size:16px;background:#fff}
+  textarea.input{height:auto;padding:10px 12px;min-height:96px;resize:vertical}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{min-height:44px;padding:0 16px;border-radius:22px;font-size:14px;font-weight:600;border:1.5px solid var(--line);background:#fff}
+  .chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+  .ing{display:flex;gap:8px;margin-top:8px;align-items:center}
+  .ing .input{margin:0;height:44px}
+  .chart{display:flex;align-items:flex-end;gap:3px;height:96px;margin-top:12px;position:relative}
+  .chart i{flex:1;background:var(--green);border-radius:2px 2px 0 0;min-height:2px}
+  .chart i.none{background:var(--line)}
+  .chart i.over{background:var(--rust)}
+  .goal{position:absolute;left:0;right:0;border-top:1.5px dashed var(--mute);opacity:.5}
+  nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  nav div{max-width:430px;margin:0 auto;display:flex}
+  nav button{flex:1;border:0;background:none;color:var(--mute);font-size:12px;font-weight:500;min-height:64px;
+             display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+  nav button[aria-current=page]{color:var(--green);font-weight:700}
+  nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .scrim{position:fixed;inset:0;background:rgba(31,42,36,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+  .sheet{background:var(--bg);width:100%;max-width:430px;max-height:80vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px}
+  .pick{width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px;min-height:56px}
+  .toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;
+         border-radius:12px;font-size:14px;z-index:30}
+  .empty{color:var(--mute);font-size:14px;padding:4px 0 2px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav aria-label="Main"><div id="nav"></div></nav>
+<div id="overlay"></div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+'use strict';
+/* ---------- constants ---------- */
+const KEY = 'mealtracker.v2';
+const SLOTS = [
+  {id:'morning',   label:'Morning',   hours:'6–11 am'},
+  {id:'afternoon', label:'Afternoon', hours:'12–4 pm'},
+  {id:'evening',   label:'Evening',   hours:'5–10 pm'}
+];
+const TABS = [
+  {id:'today',   label:'Today',    icon:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/>'},
+  {id:'suggest', label:'Suggest',  icon:'<path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>'},
+  {id:'history', label:'History',  icon:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'},
+  {id:'add',     label:'Add dish', icon:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'}
+];
+const I = (name, qty) => ({name, qty});
+const SEED_MEALS = [
+  {id:'d1', name:'Poha with peanuts', slots:['morning'], kcal:320, mins:20, serves:1, unit:'1 plate',
+   ing:[I('Poha','1 cup'),I('Onion','1'),I('Peanuts','2 tbsp'),I('Curry leaves','8'),I('Lemon','½')],
+   steps:['Rinse poha and drain.','Temper mustard, curry leaves and peanuts.','Sauté onion, add turmeric and poha.','Finish with lemon.']},
+  {id:'d2', name:'Masala chai', slots:['morning','evening'], kcal:90, mins:8, serves:1, unit:'1 cup',
+   ing:[I('Milk','½ cup'),I('Tea leaves','1 tsp'),I('Ginger','1 inch'),I('Sugar','1 tsp')],
+   steps:['Boil water with ginger and tea.','Add milk and sugar.','Simmer 2 minutes and strain.']},
+  {id:'d3', name:'Idli sambar', slots:['morning'], kcal:350, mins:30, serves:2, unit:'3 idli',
+   ing:[I('Idli batter','1 cup'),I('Toor dal','½ cup'),I('Mixed vegetables','1 cup'),I('Sambar powder','1 tbsp')],
+   steps:['Steam idli batter 12 minutes.','Cook dal with vegetables and sambar powder.','Serve hot together.']},
+  {id:'d4', name:'Dal, rice, bhindi sabzi', slots:['afternoon'], kcal:560, mins:40, serves:2, unit:'1 thali',
+   ing:[I('Toor dal','½ cup'),I('Rice','1 cup'),I('Bhindi','250 g'),I('Cumin seeds','1 tsp'),I('Ghee','1 tbsp')],
+   steps:['Pressure-cook dal and rice.','Stir-fry bhindi with spices.','Temper dal with cumin in ghee.']},
+  {id:'d5', name:'Rajma rice', slots:['afternoon','evening'], kcal:520, mins:45, serves:2, unit:'1 bowl',
+   ing:[I('Rajma','1 cup'),I('Rice','1 cup'),I('Onion','2'),I('Tomato','2'),I('Garam masala','1 tsp')],
+   steps:['Soak and pressure-cook rajma.','Make onion-tomato masala.','Simmer rajma in masala; serve over rice.']},
+  {id:'d6', name:'Paneer curry, rice, roti', slots:['evening'], kcal:780, mins:35, serves:2, unit:'1 plate',
+   ing:[I('Paneer','200 g'),I('Rice','1 cup'),I('Wheat flour','1 cup'),I('Tomato','3'),I('Cream','2 tbsp')],
+   steps:['Blend tomato gravy and simmer with spices.','Add paneer and cream.','Serve with rice and roti.']},
+  {id:'d7', name:'Vegetable khichdi', slots:['evening','afternoon'], kcal:380, mins:30, serves:2, unit:'1 bowl',
+   ing:[I('Rice','½ cup'),I('Moong dal','½ cup'),I('Mixed vegetables','1 cup'),I('Ghee','1 tbsp'),I('Cumin seeds','1 tsp')],
+   steps:['Rinse rice and dal together.','Sauté cumin and vegetables in ghee.','Add rice, dal and water; pressure cook.']},
+  {id:'d8', name:'Sprouts chaat', slots:['afternoon'], kcal:210, mins:10, serves:1, unit:'1 bowl',
+   ing:[I('Sprouted moong','1 cup'),I('Onion','1'),I('Tomato','1'),I('Lemon','1'),I('Chaat masala','to taste')],
+   steps:['Mix sprouts with chopped onion and tomato.','Toss with lemon and chaat masala.']},
+  {id:'d9', name:'Paratha, chole, curd', slots:['morning','afternoon'], kcal:640, mins:45, serves:2, unit:'1 plate',
+   ing:[I('Wheat flour','1 cup'),I('Chickpeas','1 cup'),I('Curd','½ cup'),I('Onion','1'),I('Chole masala','1 tbsp')],
+   steps:['Cook chickpeas with chole masala.','Roll and shallow-fry parathas.','Serve with curd.']}
+];
+const SEED_PANTRY = ['rice','moong dal','toor dal','cumin seeds','wheat flour','sugar','tea leaves','garam masala','poha','sambar powder','chaat masala','chole masala'];
+
+/* ---------- date helpers (local time) ---------- */
+const pad = n => String(n).padStart(2,'0');
+const key = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const fromKey = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y,m-1,d); };
+const fmtLong = d => d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'});
+const fmtShort = d => d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const slotNow = () => { const h = new Date().getHours(); return h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtN = n => Number(n).toLocaleString('en-IN');
+
+/* ---------- state ---------- */
+function seedState(){
+  const log = [];
+  const t = new Date();
+  const plan = [['d1','d4','d6'],['d3','d5','d7'],['d9','d8','d6'],['d1','d4','d7'],['d3','d5','d6'],['d9','d4','d7'],['d1','d8','d5']];
+  for (let i = 1; i <= 14; i++){
+    const day = key(addDays(t,-i)), p = plan[i % plan.length];
+    ['morning','afternoon','evening'].forEach((s,j) => log.push({id:`s${i}${j}`, date:day, slot:s, mealId:p[j]}));
+  }
+  return {meals:SEED_MEALS, log, pantry:SEED_PANTRY, goal:2000, seeded:true};
+}
+function load(){
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.meals) return s; } catch(e){}
+  return seedState();
+}
+let S = load();
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const ui = {tab:'today', picker:null, sugIdx:0, draft:blankDraft()};
+function blankDraft(){ return {name:'', slots:[slotNow()], kcal:'', recipe:'', ing:[{name:'',qty:''}]}; }
+
+const mealById = id => S.meals.find(m => m.id === id);
+const entriesOn = k => S.log.filter(l => l.date === k && mealById(l.mealId));
+const kcalOn = k => entriesOn(k).reduce((a,l) => a + mealById(l.mealId).kcal, 0);
+const uid = () => 'd' + Date.now().toString(36) + Math.floor(Math.random()*1e4);
+function daysSince(mealId){
+  const last = S.log.filter(l => l.mealId === mealId).map(l => l.date).sort().pop();
+  return last ? Math.round((fromKey(key(new Date())) - fromKey(last)) / 86400000) : Infinity;
+}
+
+/* ---------- suggestion engine ---------- */
+function suggestionPool(slot){
+  const today = new Date();
+  const heavy = kcalOn(key(addDays(today,-1))) >= S.goal * 0.95;
+  const recentIds = new Set(S.log.filter(l => l.date >= key(addDays(today,-2))).map(l => l.mealId));
+  let pool = S.meals.filter(m => m.slots.includes(slot) && !recentIds.has(m.id));
+  if (!pool.length) pool = S.meals.filter(m => m.slots.includes(slot));
+  const score = m => Math.min(daysSince(m.id), 30) + (heavy && m.kcal <= 400 ? 15 : 0);
+  pool.sort((a,b) => score(b) - score(a));
+  return {pool, heavy};
+}
+function reasonFor(m, heavy){
+  if (heavy && m.kcal <= 400) return {text:'Lighter after a heavy day', green:false};
+  const d = daysSince(m.id);
+  if (d === Infinity) return {text:'Something new to try', green:true};
+  return {text:`Not eaten in ${d} day${d === 1 ? '' : 's'}`, green:true};
+}
+
+/* ---------- views ---------- */
+const header = (eyebrow, title) => `<div><div class="eyebrow">${esc(eyebrow)}</div><h1>${esc(title)}</h1></div>`;
+
+function viewToday(){
+  const tk = key(new Date()), total = kcalOn(tk), pct = Math.min(100, Math.round(total / S.goal * 100));
+  const cards = SLOTS.map(s => {
+    const es = entriesOn(tk).filter(l => l.slot === s.id);
+    const rows = es.map(l => { const m = mealById(l.mealId); return `
+      <div class="line"><span>${esc(m.name)}<span class="small mute" style="display:block">${esc(m.unit || '1 serving')}</span></span>
+      <span class="between" style="gap:0"><span class="mute">${fmtN(m.kcal)} kcal</span>
+      <button class="icon-x" data-act="unlog" data-id="${l.id}" aria-label="Remove ${esc(m.name)}">×</button></span></div>`; }).join('');
+    return `<section class="card" aria-label="${s.label}">
+      <div class="between"><div><b style="font-size:17px">${s.label}</b><span class="small mute" style="margin-left:8px">${s.hours}</span></div>
+      <button class="plus" data-act="openPicker" data-slot="${s.id}" aria-label="Add to ${s.label}">+</button></div>
+      ${rows || '<div class="empty">Nothing logged yet</div>'}</section>`;
+  }).join('');
+  return header(fmtLong(new Date()), 'Today') + `
+    <section class="card"><div class="between"><b>${fmtN(total)} kcal eaten</b><span class="mute">of ${fmtN(S.goal)}</span></div>
+    <div class="bar ${total > S.goal ? 'over' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="${S.goal}" aria-valuenow="${total}"><div style="width:${pct}%"></div></div></section>` + cards;
+}
+
+function viewSuggest(){
+  const slot = slotNow(), slotLabel = SLOTS.find(s => s.id === slot).label.toLowerCase();
+  const {pool, heavy} = suggestionPool(slot);
+  const yNames = [...new Set(entriesOn(key(addDays(new Date(),-1))).map(l => mealById(l.mealId).name))].slice(0,3);
+  const eyebrow = yNames.length ? `Based on yesterday: ${yNames.join(', ')}` : 'Log a few meals to get smarter ideas';
+  if (!pool.length) return header(eyebrow, 'What to eat today') +
+    `<div class="card empty">No dishes saved for ${slotLabel} yet. Add one in the Add dish tab.</div>`;
+  const m = pool[ui.sugIdx % pool.length], r = reasonFor(m, heavy);
+  const toBuy = m.ing.filter(i => !S.pantry.includes(i.name.toLowerCase())).length;
+  const ings = m.ing.map(i => { const have = S.pantry.includes(i.name.toLowerCase()); return `
+    <div class="line"><span>${esc(i.name)}<span class="small mute"> ${esc(i.qty || '')}</span></span>
+    <button class="pantry ${have ? 'have' : 'buy'}" data-act="pantry" data-name="${esc(i.name)}" aria-pressed="${have}"
+      aria-label="${esc(i.name)}: ${have ? 'in pantry' : 'need to buy'}. Tap to change">${have ? 'In pantry' : 'Need to buy'}</button></div>`; }).join('');
+  return header(eyebrow, 'What to eat today') + `
+    <section class="card"><span class="reason ${r.green ? 'green' : ''}">${r.text}</span>
+      <div class="dish">${esc(m.name)}</div>
+      <div class="small mute" style="font-size:14px">${fmtN(m.kcal)} kcal · ${m.mins || '—'} min · serves ${m.serves || 1}</div></section>
+    <section class="card"><div class="between"><h2>Ingredients</h2><span class="small mute">${toBuy ? `${toBuy} to buy` : 'All in pantry'}</span></div>${ings}</section>
+    <section class="card"><h2>Method</h2><ol>${m.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></section>
+    <div class="row-btns"><button class="btn" data-act="logSuggest" data-id="${m.id}" data-slot="${slot}">Log as ${slotLabel}</button>
+    <button class="btn ghost" data-act="another">Another idea</button></div>`;
+}
+
+function viewHistory(){
+  const today = new Date(), days = [];
+  for (let i = 29; i >= 0; i--) { const d = addDays(today,-i); days.push({d, k:key(d), kcal:kcalOn(key(d))}); }
+  const withData = days.filter(x => x.kcal > 0);
+  const avg = withData.length ? Math.round(withData.reduce((a,x) => a + x.kcal, 0) / withData.length) : 0;
+  const top = Math.max(S.goal * 1.25, ...days.map(x => x.kcal));
+  const bars = days.map(x => `<i class="${x.kcal ? (x.kcal > S.goal ? 'over' : '') : 'none'}" style="height:${x.kcal ? Math.round(x.kcal / top * 96) : 2}px"
+    title="${fmtShort(x.d)}: ${fmtN(x.kcal)} kcal"></i>`).join('');
+  const goalY = Math.round(S.goal / top * 96);
+  const list = days.slice().reverse().filter(x => x.kcal > 0).map((x,i) => {
+    const names = [...new Set(entriesOn(x.k).map(l => mealById(l.mealId).name))].join(', ');
+    return `<div class="between" style="padding:12px 0;${i ? 'border-top:1px solid var(--line)' : ''}">
+      <span><b style="font-size:15px">${fmtShort(x.d)}</b><span class="small mute" style="display:block">${esc(names)}</span></span>
+      <span class="mute">${fmtN(x.kcal)}</span></div>`; }).join('');
+  return header('Last 30 days', 'History') + `
+    <section class="card"><div class="small mute" style="font-size:14px">Daily calories · avg ${fmtN(avg)} · goal ${fmtN(S.goal)} (dashed)</div>
+      <div class="chart" role="img" aria-label="Bar chart of daily calories over 30 days, average ${avg}">${bars}<div class="goal" style="bottom:${goalY}px"></div></div></section>
+    <section class="card" style="padding:4px 16px">${list || '<div class="empty" style="padding:12px 0">No meals logged yet.</div>'}</section>
+    <button class="btn link" data-act="reset" style="align-self:flex-start">Reset demo data</button>`;
+}
+
+function viewAdd(){
+  const d = ui.draft;
+  const chips = SLOTS.map(s => `<button type="button" class="chip" data-act="chip" data-slot="${s.id}" aria-pressed="${d.slots.includes(s.id)}">${s.label}</button>`).join('');
+  const ings = d.ing.map((r,i) => `<div class="ing">
+    <input class="input" data-f="ing-name" data-i="${i}" value="${esc(r.name)}" placeholder="Ingredient" aria-label="Ingredient ${i+1} name">
+    <input class="input" data-f="ing-qty" data-i="${i}" value="${esc(r.qty)}" placeholder="Qty" aria-label="Ingredient ${i+1} quantity" style="max-width:96px">
+    <button class="icon-x" data-act="rmIng" data-i="${i}" aria-label="Remove ingredient ${i+1}">×</button></div>`).join('');
+  const mine = S.meals.map(m => `<div class="line"><span>${esc(m.name)}<span class="small mute" style="display:block">${m.slots.join(' · ')} · ${fmtN(m.kcal)} kcal</span></span>
+    <button class="btn danger" style="min-height:44px" data-act="delMeal" data-id="${m.id}" aria-label="Delete ${esc(m.name)}">Delete</button></div>`).join('');
+  return header('Save it to your meal database', 'Add a dish') + `
+    <label class="field">Dish name<input class="input" data-f="name" value="${esc(d.name)}" placeholder="e.g. Sprouts chaat"></label>
+    <div><div class="small" style="font-weight:600;color:var(--mute);margin-bottom:6px">Best for</div><div class="chips">${chips}</div></div>
+    <section class="card"><h2>Ingredients</h2>${ings}
+      <button class="btn link" data-act="addIng" style="margin-top:6px">+ Add ingredient</button></section>
+    <label class="field">Calories per serving (kcal)<input class="input" inputmode="numeric" data-f="kcal" value="${esc(d.kcal)}" placeholder="210"></label>
+    <label class="field">Recipe steps (one per line)<textarea class="input" data-f="recipe" placeholder="Mix sprouts, chop, toss, season">${esc(d.recipe)}</textarea></label>
+    <button class="btn" data-act="saveDish">Save dish</button>
+    <section class="card" style="padding:4px 16px"><div class="between" style="padding:12px 0"><h2>Your dishes (${S.meals.length})</h2></div>${mine}</section>`;
+}
+
+function viewPicker(slot){
+  const s = SLOTS.find(x => x.id === slot);
+  const fit = S.meals.filter(m => m.slots.includes(slot)), rest = S.meals.filter(m => !m.slots.includes(slot));
+  const btn = m => `<button class="pick" data-act="log" data-id="${m.id}" data-slot="${slot}"><b>${esc(m.name)}</b>
+    <span class="small mute" style="display:block">${fmtN(m.kcal)} kcal · ${esc(m.unit || '1 serving')}</span></button>`;
+  return `<div class="scrim" data-act="closePicker"><div class="sheet" role="dialog" aria-modal="true" aria-label="Add to ${s.label}" data-sheet>
+    <div class="between"><h2 style="margin:0">Add to ${s.label}</h2><button class="icon-x" data-act="closePicker" aria-label="Close">×</button></div>
+    ${fit.map(btn).join('')}
+    ${rest.length ? `<div class="small mute" style="margin:16px 0 0">Other dishes</div>${rest.map(btn).join('')}` : ''}</div></div>`;
+}
+
+/* ---------- render ---------- */
+const VIEWS = {today:viewToday, suggest:viewSuggest, history:viewHistory, add:viewAdd};
+function render(){
+  document.getElementById('app').innerHTML = VIEWS[ui.tab]();
+  document.getElementById('nav').innerHTML = TABS.map(t => `<button data-act="tab" data-tab="${t.id}" ${ui.tab === t.id ? 'aria-current="page"' : ''}>
+    <svg viewBox="0 0 24 24" aria-hidden="true">${t.icon}</svg>${t.label}</button>`).join('');
+  document.getElementById('overlay').innerHTML = ui.picker ? viewPicker(ui.picker) : '';
+}
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 2200);
+}
+
+/* ---------- actions ---------- */
+function logMeal(mealId, slot){
+  S.log.push({id:uid(), date:key(new Date()), slot, mealId}); save();
+}
+const ACTIONS = {
+  tab(el){ ui.tab = el.dataset.tab; ui.sugIdx = 0; window.scrollTo(0,0); },
+  openPicker(el){ ui.picker = el.dataset.slot; },
+  closePicker(el, ev){ if (ev.target === el || el.classList.contains('icon-x')) ui.picker = null; else return false; },
+  log(el){ logMeal(el.dataset.id, el.dataset.slot); ui.picker = null; toast('Logged'); },
+  unlog(el){ S.log = S.log.filter(l => l.id !== el.dataset.id); save(); },
+  logSuggest(el){ logMeal(el.dataset.id, el.dataset.slot); ui.tab = 'today'; toast('Logged'); },
+  another(){ ui.sugIdx++; },
+  pantry(el){
+    const n = el.dataset.name.toLowerCase(), i = S.pantry.indexOf(n);
+    if (i >= 0) S.pantry.splice(i,1); else S.pantry.push(n);
+    save();
+  },
+  chip(el){
+    const s = el.dataset.slot, a = ui.draft.slots, i = a.indexOf(s);
+    if (i >= 0) a.splice(i,1); else a.push(s);
+  },
+  addIng(){ ui.draft.ing.push({name:'',qty:''}); },
+  rmIng(el){ ui.draft.ing.splice(Number(el.dataset.i),1); if (!ui.draft.ing.length) ui.draft.ing.push({name:'',qty:''}); },
+  delMeal(el){
+    const m = mealById(el.dataset.id);
+    if (!m || !confirm(`Delete "${m.name}"? Past history entries for it will be hidden.`)) return false;
+    S.meals = S.meals.filter(x => x.id !== m.id); save();
+  },
+  saveDish(){
+    const d = ui.draft, name = d.name.trim();
+    if (!name) { toast('Give the dish a name'); return false; }
+    if (!d.slots.length) { toast('Pick at least one time of day'); return false; }
+    const ing = d.ing.map(r => ({name:r.name.trim(), qty:r.qty.trim()})).filter(r => r.name);
+    const steps = d.recipe.split('\n').map(s => s.trim()).filter(Boolean);
+    S.meals.push({id:uid(), name, slots:[...d.slots], kcal:Math.max(0, parseInt(d.kcal,10) || 0), mins:0, serves:1, unit:'1 serving',
+      ing, steps:steps.length ? steps : ['No steps added yet.']});
+    save(); ui.draft = blankDraft(); toast('Dish saved'); ui.tab = 'today';
+  },
+  reset(){
+    if (!confirm('Replace all your data with the demo data?')) return false;
+    S = seedState(); save(); toast('Demo data restored');
+  }
+};
+
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-act]');
+  if (!el) return;
+  const fn = ACTIONS[el.dataset.act];
+  if (!fn) return;
+  if (el.dataset.act === 'closePicker' && ev.target.closest('[data-sheet]') && !ev.target.closest('.icon-x')) return;
+  if (fn(el, ev) !== false) render();
+});
+document.addEventListener('input', ev => {
+  const f = ev.target.dataset && ev.target.dataset.f;
+  if (!f) return;
+  const d = ui.draft, i = Number(ev.target.dataset.i);
+  if (f === 'ing-name') d.ing[i].name = ev.target.value;
+  else if (f === 'ing-qty') d.ing[i].qty = ev.target.value;
+  else d[f] = ev.target.value;
+});
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && ui.picker) { ui.picker = null; render(); } });
+
+render();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
