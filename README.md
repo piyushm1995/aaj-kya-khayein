@@ -1,6 +1,6 @@
-# Meal Tracker
+# Aaj Kya Khayein (What shall we eat today?)
 
-### 👉 [Try the live app](https://piyushm1995.github.io/meal-tracker/)
+### 👉 [Try the live app](https://piyushm1995.github.io/aaj-kya-khayein/)
 Open the link on your phone or laptop. There is nothing to install and no login. On a phone, choose "Add to Home Screen" to install it like an app.
 
 A mobile-first prototype for logging what you eat. It is a static site with no build step and no backend.

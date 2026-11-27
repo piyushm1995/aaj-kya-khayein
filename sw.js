@@ -1,5 +1,5 @@
 // Cache-first app shell so the tracker works offline after the first visit.
-const CACHE = 'meal-tracker-v1';
+const CACHE = 'aaj-kya-khayein-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', e => {

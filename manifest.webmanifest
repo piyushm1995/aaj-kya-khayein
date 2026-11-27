@@ -1,6 +1,6 @@
 {
-  "name": "Meal Tracker",
-  "short_name": "Meals",
+  "name": "Aaj Kya Khayein",
+  "short_name": "Aaj Kya Khayein",
   "description": "Log what you eat, get meal suggestions with recipes, and review the last 30 days.",
   "start_url": "./",
   "scope": "./",
